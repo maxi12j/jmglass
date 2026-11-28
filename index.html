@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JM GLASs — Buscador Universal de Vidrios Templados (2018–2026)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#fafafa',
+              100: '#f4f4f5',
+              400: '#e4e4e7',
+              500: '#ffffff',
+              600: '#d4d4d8',
+              700: '#a1a1aa',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(161, 161, 170, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .glass-panel {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+    }
+    .ai-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+  </style>
+</head>
+<body class="bg-neutral-100 text-neutral-950 dark:bg-black dark:text-neutral-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-white selection:text-black">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-neutral-200 dark:border-neutral-800 bg-white/90 dark:bg-black/90 glass-panel">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="resetToHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-700 dark:from-white dark:via-neutral-200 dark:to-neutral-400 flex items-center justify-center text-white dark:text-black shadow-lg shadow-black/20 dark:shadow-white/10 shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6 stroke-[2.2]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-neutral-950 dark:text-white">JM <span class="text-neutral-500 dark:text-neutral-400">GLASs</span></h1>
+            <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-200/80 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-neutral-900 dark:bg-white animate-pulse"></span> Híbrido + IA
+            </span>
+          </div>
+          <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 hidden sm:block">Compatibilidad universal de micas y glass (2018–2026)</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Actions -->
+      <div class="flex items-center gap-2">
+        <nav class="flex bg-neutral-200/80 dark:bg-neutral-900 p-1 rounded-xl border border-neutral-300/70 dark:border-neutral-800">
+          <button id="tab-btn-search" onclick="switchTab('search')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-neutral-800 text-neutral-950 dark:text-white shadow-sm">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Buscador</span>
+          </button>
+          <button id="tab-btn-caliper" onclick="switchTab('caliper')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white">
+            <i data-lucide="ruler" class="w-4 h-4 text-neutral-500 dark:text-neutral-300"></i>
+            <span class="hidden sm:inline">Calibrador (mm)</span>
+            <span class="sm:hidden">Medidas</span>
+          </button>
+          <button id="tab-btn-manage" onclick="switchTab('manage')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white">
+            <i data-lucide="database" class="w-4 h-4 text-neutral-500 dark:text-neutral-300"></i>
+            <span class="hidden md:inline">Catálogo Local</span>
+            <span id="db-count-badge" class="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-neutral-300/80 dark:bg-black text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-800">0</span>
+          </button>
+        </nav>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" class="p-2.5 rounded-xl bg-neutral-200/80 dark:bg-neutral-900 hover:bg-neutral-300 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300/70 dark:border-neutral-800 transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-white"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-neutral-800"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==========================================
+         VIEW 1: HYBRID SEARCH (LOCAL DB + GEMINI AI)
+    =========================================== -->
+    <section id="view-search" class="space-y-6">
+      
+      <!-- Hero Search Box -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-5 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-lg relative">
+        <div class="max-w-3xl mx-auto">
+          <div class="text-center mb-5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-neutral-200/70 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-800 mb-2">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Motor Universal Multimarcas
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-neutral-950 dark:text-white">Pregunta por cualquier celular del mercado</h2>
+            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+              Escribe natural: <span class="font-semibold text-neutral-800 dark:text-neutral-200">"Glass del realme note 50"</span>, <span class="font-semibold text-neutral-800 dark:text-neutral-200">"mica Tecno Spark 30C"</span> o <span class="font-semibold text-neutral-800 dark:text-neutral-200">"glass Infinix Hot 50 Pro"</span>.
+            </p>
+          </div>
+
+          <!-- Search Input + Direct AI Action -->
+          <div class="relative" id="search-wrapper">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1 flex items-center">
+                <i data-lucide="search" class="w-5 h-5 text-neutral-500 dark:text-neutral-400 absolute left-4 pointer-events-none"></i>
+                <input 
+                  type="text" 
+                  id="main-search-input" 
+                  autocomplete="off"
+                  placeholder="Ej: Glass del realme note 50, Samsung A16, Tecno Spark 30C..." 
+                  class="w-full pl-12 pr-11 py-4 rounded-xl bg-neutral-50 dark:bg-black border-2 border-neutral-200 dark:border-neutral-800 focus:border-neutral-900 dark:focus:border-white focus:outline-none text-sm sm:text-base font-medium placeholder:text-neutral-400 dark:placeholder:text-neutral-600 transition-all"
+                />
+                <button 
+                  id="clear-search-btn" 
+                  onclick="clearSearchInput()" 
+                  class="hidden absolute right-3 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
+                  title="Limpiar búsqueda"
+                >
+                  <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <!-- Prominent AI Universal Search Button -->
+              <button 
+                type="button"
+                onclick="triggerUniversalAISearch()"
+                class="ai-glow px-5 py-3.5 sm:py-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/15 dark:shadow-white/10 transition-all active:scale-95 shrink-0"
+                title="Analizar cualquier modelo existente (2018-2026) con Inteligencia Artificial"
+              >
+                <i data-lucide="sparkles" class="w-4 h-4 fill-current"></i>
+                <span>Consultar IA Universal</span>
+              </button>
+            </div>
+
+            <!-- Live Autocomplete Dropdown -->
+            <div id="autocomplete-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-neutral-950 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-2xl z-40 max-h-80 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Quick Suggestion Chips -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs font-medium text-neutral-400 mr-1 flex items-center gap-1">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-300"></i> Pruebas rápidas:
+            </span>
+            <button onclick="runSmartQuery('Glass del realme note 50')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-200/80 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Glass del realme note 50</button>
+            <button onclick="runSmartQuery('Tecno Spark 30C')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Tecno Spark 30C</button>
+            <button onclick="runSmartQuery('Infinix Hot 50 Pro')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Infinix Hot 50 Pro</button>
+            <button onclick="runSmartQuery('Samsung A16')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Samsung A16</button>
+            <button onclick="runSmartQuery('Redmi Note 14 Pro')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Redmi Note 14 Pro</button>
+            <button onclick="runSmartQuery('Honor X8b')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/80 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">Honor X8b</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Loading Skeleton Banner -->
+      <div id="ai-loading-banner" class="hidden animate-fade-up bg-white dark:bg-neutral-950 rounded-2xl p-8 border border-neutral-300 dark:border-neutral-700 shadow-lg text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-neutral-200 dark:bg-neutral-900 text-neutral-900 dark:text-white flex items-center justify-center mx-auto animate-spin">
+          <i data-lucide="loader-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-neutral-950 dark:text-white">Analizando dimensiones milimétricas en catálogo mundial...</h3>
+        <p id="ai-loading-subtitle" class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-lg mx-auto">
+          Calculando pulgadas, relación de aspecto, alto/ancho útil del cristal y tipo de muesca frontal para cruzar todas las marcas compatibles.
+        </p>
+      </div>
+
+      <!-- Result Container (Shown for Local DB match OR Gemini AI Universal Result) -->
+      <div id="result-container" class="hidden animate-fade-up space-y-6">
+        
+        <!-- Technical Spec Card + Visual Blueprint -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: Glass Spec Sheet -->
+          <div class="lg:col-span-8 bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-neutral-800">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="res-source-badge" class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-md bg-neutral-200 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">CATÁLOGO LOCAL</span>
+                    <span id="res-mold-code" class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-neutral-900 dark:bg-neutral-800 text-white border border-neutral-700">MOLDE 6.74-U1</span>
+                    <span id="res-total-models" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-800">16 modelos compatibles</span>
+                  </div>
+                  <h3 id="res-group-title" class="text-xl sm:text-2xl font-extrabold mt-2.5 tracking-tight text-neutral-950 dark:text-white">Universal 6.74" Gota / Bordes Planos</h3>
+                  <p id="res-searched-highlight" class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Mostrando compatibilidad para: <strong class="text-neutral-950 dark:text-white">Realme Note 50</strong></p>
+                </div>
+
+                <!-- Action Buttons: Copy List + Save AI Result + Re-query AI -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="save-ai-result-btn" onclick="saveCurrentAIResultToLocal()" class="hidden flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-95">
+                    <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                    <span>Guardar en Taller</span>
+                  </button>
+
+                  <button id="enhance-with-ai-btn" onclick="triggerUniversalAISearch()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-300 dark:border-neutral-700 text-xs sm:text-sm font-bold transition-all active:scale-95" title="Buscar aún más equivalencias globales con IA">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Ampliar con IA</span>
+                  </button>
+
+                  <button onclick="copyCompatibilityList()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-neutral-950 dark:bg-neutral-800 hover:bg-neutral-800 dark:hover:bg-neutral-700 text-white border border-neutral-700 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                    <i data-lucide="copy" class="w-4 h-4 text-neutral-300"></i>
+                    <span>Copiar WhatsApp</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 5 Key Technical Metrics (Including Body Dimensions) -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800">
+                  <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300"></i> Pantalla
+                  </div>
+                  <div id="res-screen-size" class="text-base sm:text-lg font-extrabold font-mono mt-1 text-neutral-950 dark:text-white">6.74"</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800">
+                  <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    <i data-lucide="ruler" class="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300"></i> Cristal (mm)
+                  </div>
+                  <div id="res-dimensions" class="text-sm sm:text-base font-extrabold font-mono mt-1 text-neutral-950 dark:text-white">161.2 × 71.4</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800">
+                  <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-400"></i> Equipo (mm)
+                  </div>
+                  <div id="res-body-dimensions" class="text-sm sm:text-base font-bold font-mono mt-1 text-neutral-700 dark:text-neutral-300">167.2 × 76.7</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800">
+                  <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    <i data-lucide="aperture" class="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-400"></i> Corte Cámara
+                  </div>
+                  <div id="res-notch-type" class="text-xs sm:text-sm font-bold mt-1 leading-tight text-neutral-900 dark:text-neutral-100">Gota (Drop / U)</div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 col-span-2 sm:col-span-1">
+                  <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-neutral-600 dark:text-neutral-400"></i> Borde
+                  </div>
+                  <div id="res-edge-type" class="text-xs sm:text-sm font-bold mt-1 leading-tight text-neutral-900 dark:text-neutral-100">2.5D Plano</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Technician Tip -->
+            <div class="mt-5 p-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-start gap-3">
+              <i data-lucide="wrench" class="w-5 h-5 text-neutral-700 dark:text-neutral-300 shrink-0 mt-0.5"></i>
+              <p id="res-tech-notes" class="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                <strong>Nota de taller:</strong> Cristal plano estándar compatible entre todos los modelos listados.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Glass Blueprint Schematic -->
+          <div class="lg:col-span-4 bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-col items-center justify-center relative overflow-hidden">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-neutral-400 absolute top-4 left-4">Plano Técnico SVG</span>
+            <span id="blueprint-ratio-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-100 dark:bg-black text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 absolute top-3.5 right-4">20:9</span>
+            <div id="glass-blueprint-svg" class="my-2 flex items-center justify-center">
+              <!-- Dynamic SVG rendered via JS -->
+            </div>
+            <p class="text-[11px] text-neutral-400 text-center mt-1">Medidas útiles del vidrio templado en milímetros</p>
+          </div>
+
+        </div>
+
+        <!-- Compatible Models Grid with Brand Filter -->
+        <div class="bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-neutral-800">
+            <div>
+              <h4 class="text-lg font-bold flex items-center gap-2 text-neutral-950 dark:text-white">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-neutral-800 dark:text-white"></i>
+                <span>Modelos Compatibles en Todas las Marcas</span>
+              </h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Cualquiera de estas referencias calza sobre la pantalla del equipo consultado.</p>
+            </div>
+
+            <!-- View Mode Toggle -->
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button onclick="setModelsLayout('grouped')" id="layout-btn-grouped" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-black border border-neutral-900 dark:border-white">Agrupado por Marca</button>
+              <button onclick="setModelsLayout('all')" id="layout-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">Vista Plana</button>
+            </div>
+          </div>
+
+          <!-- Brand Filter Pills -->
+          <div id="brand-filter-bar" class="flex flex-wrap gap-2 py-4">
+            <!-- Dynamically generated brand pills -->
+          </div>
+
+          <!-- Models Output Area -->
+          <div id="compatible-models-grid" class="mt-2">
+            <!-- Dynamically rendered compatible cards -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Initial Browse Catalog State -->
+      <div id="initial-catalog-container" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 text-neutral-950 dark:text-white">
+            <i data-lucide="layers" class="w-5 h-5 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Moldes Universales Pre-cargados (<span id="catalog-molds-count">26</span> grupos)</span>
+          </h3>
+          <span class="text-xs text-neutral-500 dark:text-neutral-400">Selecciona un molde o usa el buscador superior para consultar cualquier modelo</span>
+        </div>
+
+        <div id="catalog-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically with all groups -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         VIEW 2: CALIPER / MILLIMETER DIMENSION FINDER
+    =========================================== -->
+    <section id="view-caliper" class="hidden animate-fade-up space-y-6">
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-6 sm:p-8 border border-neutral-200 dark:border-neutral-800 shadow-sm max-w-4xl mx-auto">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-xl bg-neutral-200/80 dark:bg-neutral-900 text-neutral-900 dark:text-white flex items-center justify-center border border-neutral-300 dark:border-neutral-800">
+            <i data-lucide="ruler" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-lg sm:text-xl text-neutral-950 dark:text-white">Buscador por Medidas Físicas (Calibrador / Regla)</h3>
+            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">Ideal para micas sueltas sin caja o teléfonos genéricos sin referencia visible.</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleDimensionSearch(event)" class="space-y-5 mt-6">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Alto del vidrio (mm)</label>
+              <input type="number" step="0.1" id="dim-height" placeholder="Ej: 161.2" required class="w-full px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Ancho del vidrio (mm)</label>
+              <input type="number" step="0.1" id="dim-width" placeholder="Ej: 71.4" required class="w-full px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Tipo de Corte</label>
+              <select id="dim-cutout" class="w-full px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                <option value="ALL">Cualquier corte</option>
+                <option value="drop">Gota (Waterdrop / U)</option>
+                <option value="punch">Agujero (Punch-hole)</option>
+                <option value="island">Isla Dinámica / Liso</option>
+                <option value="notch">Notch Clásico (iPhone)</option>
+                <option value="curved">Curvo 3D (Edge)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Tolerancia (± mm)</label>
+              <select id="dim-tolerance" class="w-full px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                <option value="1.0">± 1.0 mm (Exacto)</option>
+                <option value="2.0" selected>± 2.0 mm (Taller)</option>
+                <option value="3.5">± 3.5 mm (Amplio)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/15 dark:shadow-white/10 transition-all">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <span>Buscar Moldes Compatibles por Milímetros</span>
+          </button>
+        </form>
+
+        <!-- Dimension Results Output -->
+        <div id="dim-results-box" class="hidden mt-6 space-y-3 pt-6 border-t border-neutral-100 dark:border-neutral-800">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VIEW 3: DATABASE MANAGEMENT & BACKUP
+    =========================================== -->
+    <section id="view-manage" class="hidden animate-fade-up space-y-6">
+      
+      <!-- Top Action Bar: Export / Import / Reset -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold flex items-center gap-2 text-neutral-950 dark:text-white">
+            <i data-lucide="hard-drive" class="w-5 h-5 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Gestor del Catálogo Local del Taller</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">Todo lo que agregues o guardes desde la IA se almacena en tu dispositivo. Puedes exportar o importar respaldos JSON.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="exportDatabaseJSON()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-xs font-semibold transition-colors">
+            <i data-lucide="download" class="w-4 h-4 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Exportar JSON</span>
+          </button>
+
+          <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 text-xs font-semibold cursor-pointer transition-colors">
+            <i data-lucide="upload" class="w-4 h-4 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Importar JSON</span>
+            <input type="file" accept=".json" onchange="importDatabaseJSON(event)" class="hidden" />
+          </label>
+
+          <button onclick="confirmResetDatabase()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-200/80 dark:bg-neutral-900 hover:bg-neutral-300 dark:hover:bg-neutral-800 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 text-xs font-semibold transition-colors">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Restaurar Catálogo Base</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Confirmation Banner for Factory Reset -->
+      <div id="reset-confirm-banner" class="hidden p-4 rounded-2xl bg-neutral-200/70 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <i data-lucide="alert-triangle" class="w-6 h-6 text-neutral-900 dark:text-white shrink-0"></i>
+          <p class="text-sm font-medium text-neutral-800 dark:text-neutral-200">¿Restaurar los 26 grupos universales y 230+ modelos originales? Se eliminarán las ediciones locales no exportadas.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="executeResetDatabase()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black text-xs font-bold">Sí, restaurar</button>
+          <button onclick="document.getElementById('reset-confirm-banner').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-neutral-300 dark:bg-neutral-800 text-xs font-semibold">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Form 1: Add Model to Existing Group -->
+        <div class="bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <h4 class="font-bold text-base flex items-center gap-2 mb-4 text-neutral-950 dark:text-white">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Agregar Modelo a un Molde Existente</span>
+          </h4>
+          <form onsubmit="handleAddModelToGroup(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Seleccionar Molde Universal</label>
+              <select id="add-model-group-select" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Marca</label>
+                <select id="add-model-brand" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                  <option value="Samsung">Samsung</option>
+                  <option value="Xiaomi / Redmi / Poco">Xiaomi / Redmi / Poco</option>
+                  <option value="Realme">Realme</option>
+                  <option value="Infinix">Infinix</option>
+                  <option value="Tecno">Tecno</option>
+                  <option value="Honor">Honor</option>
+                  <option value="Motorola">Motorola</option>
+                  <option value="Oppo">Oppo</option>
+                  <option value="Vivo">Vivo</option>
+                  <option value="ZTE / TCL / Huawei">ZTE / TCL / Huawei</option>
+                  <option value="iPhone">iPhone</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Nombre del Modelo</label>
+                <input type="text" id="add-model-name" placeholder="Ej: Tecno Spark 30 Pro" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black font-extrabold text-sm transition-all shadow-sm">
+              Guardar Modelo en Equivalencia
+            </button>
+          </form>
+        </div>
+
+        <!-- Form 2: Create Brand New Compatibility Group -->
+        <div class="bg-white dark:bg-neutral-950 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <h4 class="font-bold text-base flex items-center gap-2 mb-4 text-neutral-950 dark:text-white">
+            <i data-lucide="folder-plus" class="w-5 h-5 text-neutral-700 dark:text-neutral-300"></i>
+            <span>Crear Nuevo Grupo / Molde Universal</span>
+          </h4>
+          <form onsubmit="handleCreateNewGroup(event)" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Código Molde</label>
+                <input type="text" id="new-group-code" placeholder="Ej: Molde 6.82-P12" required class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Pulgadas</label>
+                <input type="text" id="new-group-inches" placeholder='Ej: 6.82"' required class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Alto Cristal (mm)</label>
+                <input type="number" step="0.1" id="new-group-height" placeholder="Ej: 162.5" required class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Ancho Cristal (mm)</label>
+                <input type="number" step="0.1" id="new-group-width" placeholder="Ej: 72.1" required class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 font-mono text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Corte Cámara</label>
+                <select id="new-group-notch" class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                  <option value="Agujero Central (Punch-hole)">Agujero Central (Punch-hole)</option>
+                  <option value="Gota (Drop / U)">Gota (Drop / U)</option>
+                  <option value="Isla Dinámica / Liso">Isla Dinámica / Liso</option>
+                  <option value="Curvo 3D (Edge)">Curvo 3D (Edge)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Borde</label>
+                <select id="new-group-edge" class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none">
+                  <option value="2.5D Plano">2.5D Plano</option>
+                  <option value="2.5D Recto (Flat)">2.5D Recto (Flat)</option>
+                  <option value="3D Curvo">3D Curvo</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1">Modelos iniciales (formato: Marca: Modelo, separados por coma)</label>
+              <input type="text" id="new-group-models" placeholder="Ej: Infinix: Note 50, Tecno: Camon 40" required class="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 text-sm focus:border-neutral-900 dark:focus:border-white focus:outline-none" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black font-extrabold text-sm transition-all shadow-sm">
+              Crear Nuevo Molde Universal
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-neutral-200 dark:border-neutral-800 py-5 mt-auto bg-white/60 dark:bg-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+      <p><strong class="text-neutral-900 dark:text-white">JM GLASs</strong> — Sistema híbrido de compatibilidad universal para talleres y distribuidores.</p>
+      <p id="footer-stats" class="font-mono text-neutral-700 dark:text-neutral-300">Cargando catálogo...</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC, MEGA DATABASE (26 MOLDS / 235+ MODELS) & GEMINI AI
+  ====================================================================== -->
+  <script>
+    // 1. MEGA COMPREHENSIVE DATABASE (26 Universal Molds & 235+ Real Commercial Models 2018-2026)
+    const DEFAULT_GLASS_DB = [
+      {
+        id: "grp-674-u1",
+        moldCode: "Molde 6.74-U1",
+        title: "Universal 6.74\" Gota / Bordes Planos (Súper Comercial)",
+        screenSize: "6.74\"",
+        heightMm: 161.2,
+        widthMm: 71.4,
+        bodyDimensions: "167.2 × 76.7 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "El molde universal más vendido en talleres. Incluye Realme Note 50/60, serie C, Redmi 13C/14C, Samsung A05/A06, Honor X7/X6a e Infinix Hot 60i. En micas 9D con borde negro, verifica que no tape el sensor superior.",
+        models: [
+          { brand: "Realme", name: "Realme Note 50", fit: "100%" },
+          { brand: "Realme", name: "Realme Note 60", fit: "100%" },
+          { brand: "Realme", name: "Realme C51", fit: "100%" },
+          { brand: "Realme", name: "Realme C53", fit: "100%" },
+          { brand: "Realme", name: "Realme C61", fit: "100%" },
+          { brand: "Realme", name: "Realme C63", fit: "100%" },
+          { brand: "Realme", name: "Realme Narzo N53", fit: "100%" },
+          { brand: "Honor", name: "Honor X7", fit: "98%" },
+          { brand: "Honor", name: "Honor X6a", fit: "98%" },
+          { brand: "Honor", name: "Honor X6b", fit: "98%" },
+          { brand: "Samsung", name: "Samsung Galaxy A05", fit: "98%" },
+          { brand: "Samsung", name: "Samsung Galaxy A06", fit: "98%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 13C", fit: "98%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco C65", fit: "98%" },
+          { brand: "Vivo", name: "Vivo Y04", fit: "98%" },
+          { brand: "Infinix", name: "Infinix Hot 60i", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-688-u4",
+        moldCode: "Molde 6.88-U4",
+        title: "Mega Pantalla 6.88\" Gota (Redmi 14C / Poco C75 / Redmi A3x)",
+        screenSize: "6.88\"",
+        heightMm: 164.8,
+        widthMm: 73.2,
+        bodyDimensions: "171.9 × 77.8 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Recto (Flat)",
+        notes: "Formato extra grande de 6.88 pulgadas lanzado entre 2024 y 2026. No usar el molde de 6.74\" aquí porque queda corto arriba y abajo.",
+        models: [
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 14C", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco C75", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi A3 / A3x (6.71-6.88)", fit: "98%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi A4 5G", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Smart 9 HD (6.7-6.88)", fit: "98%" },
+          { brand: "ZTE / TCL / Huawei", name: "ZTE Blade A55", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-667-p1",
+        moldCode: "Molde 6.67-P1",
+        title: "Universal 6.67\" Agujero Central (Redmi Note 12 / 13 / 14 / Poco X6)",
+        screenSize: "6.67\"",
+        heightMm: 157.8,
+        widthMm: 70.6,
+        bodyDimensions: "162.2 × 75.5 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Compatible con toda la familia plana de 6.67 pulgadas de Xiaomi, Redmi Note 12/13/14 (4G/5G planos) y Poco X5/X6/M6 Pro.",
+        models: [
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 14 4G (Plano)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 13 (4G / 5G)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 13 Pro 5G", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 12 (4G / 5G)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 12 Pro 5G", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco X6 5G", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco X6 Pro 5G", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco X5 / X5 Pro", fit: "98%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco M6 Pro 4G", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco M7 Pro 5G", fit: "100%" }
+        ]
+      },
+      {
+        id: "grp-670-p2",
+        moldCode: "Molde 6.70-P2",
+        title: "Samsung Serie A Moderna 6.6\"–6.7\" (A56 / A55 / A36 / A35)",
+        screenSize: "6.6\" - 6.7\"",
+        heightMm: 158.4,
+        widthMm: 72.8,
+        bodyDimensions: "162.2 × 77.5 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Recto (Flat Frame)",
+        notes: "Chasis con marcos planos (Key Island). El cristal del Galaxy A55, A56, A35 y A36 comparte prácticamente el mismo ancho y alto útil frontal.",
+        models: [
+          { brand: "Samsung", name: "Samsung A56", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A55", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A36", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A35", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A26 5G", fit: "98%" },
+          { brand: "Samsung", name: "Samsung M55 / M55s", fit: "98%" },
+          { brand: "Samsung", name: "Samsung C55", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-660-u2",
+        moldCode: "Molde 6.60-U2",
+        title: "Samsung Entrada 6.5\"–6.7\" Gota (A16 / A15 / A14 / A05s)",
+        screenSize: "6.5\" - 6.7\"",
+        heightMm: 157.8,
+        widthMm: 71.4,
+        bodyDimensions: "164.4 × 77.9 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "Muy común en talleres. El A15, A16 y A14 comparten dimensiones frontales muy cercanas; en micas transparentes sin borde negro el ajuste es directo.",
+        models: [
+          { brand: "Samsung", name: "Samsung A16 (4G / 5G)", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A15 (4G / 5G)", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A14 (4G / 5G)", fit: "98%" },
+          { brand: "Samsung", name: "Samsung A05s", fit: "98%" },
+          { brand: "Samsung", name: "Samsung A04 / A04s", fit: "98%" },
+          { brand: "Samsung", name: "Samsung M14 / M15", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-640-p3",
+        moldCode: "Molde 6.40-P3",
+        title: "Samsung Serie A Media 6.4\"–6.5\" (A54 / A34 / A25 / A24)",
+        screenSize: "6.4\" - 6.5\"",
+        heightMm: 154.2,
+        widthMm: 71.5,
+        bodyDimensions: "158.2 × 76.7 mm",
+        notchType: "Agujero Central / Sin agujero",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Nota: El A34 tiene corte en gota y el A54/A25 agujero central; si usas glass transparente sin marco negro ni perforación de cámara, calzan mutuamente.",
+        models: [
+          { brand: "Samsung", name: "Samsung A54 5G", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A25 5G", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A24", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A34 5G (sin perforación)", fit: "98%" },
+          { brand: "Samsung", name: "Samsung M34 5G", fit: "98%" },
+          { brand: "Samsung", name: "Samsung S23 FE", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-650-u5",
+        moldCode: "Molde 6.50-U5",
+        title: "Samsung Clásico 6.5\" Gota (A12 / A13 / A22 / A32 / A03 / A02)",
+        screenSize: "6.5\"",
+        heightMm: 157.2,
+        widthMm: 70.8,
+        bodyDimensions: "164.0 × 75.8 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "El molde histórico de Samsung serie A de 2020 a 2023. Todos estos modelos comparten exactamente la misma plantilla frontal.",
+        models: [
+          { brand: "Samsung", name: "Samsung A13 (4G / 5G)", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A12 / A12 Nacho", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A22 5G / A23", fit: "98%" },
+          { brand: "Samsung", name: "Samsung A32 (4G / 5G)", fit: "98%" },
+          { brand: "Samsung", name: "Samsung A03 / A03s / A03 Core", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A02 / A02s", fit: "100%" },
+          { brand: "Samsung", name: "Samsung M12 / M13", fit: "100%" }
+        ]
+      },
+      {
+        id: "grp-650-p11",
+        moldCode: "Molde 6.50-P11",
+        title: "Samsung Serie A 6.5\" Agujero (A51 / A52 / A52s / A53 / A33)",
+        screenSize: "6.5\"",
+        heightMm: 154.0,
+        widthMm: 69.5,
+        bodyDimensions: "159.9 × 75.1 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Familia Super AMOLED de 6.5\" de Samsung. Compatible entre A51, A52, A52s, A53 y A33 (usando cristal liso sin corte en gota).",
+        models: [
+          { brand: "Samsung", name: "Samsung A53 5G", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A52 / A52s 5G", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A51", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A33 5G", fit: "98%" },
+          { brand: "Samsung", name: "Samsung M31s / M51 (6.5-6.7)", fit: "95%" }
+        ]
+      },
+      {
+        id: "grp-670-p12",
+        moldCode: "Molde 6.70-P12",
+        title: "Samsung Grande 6.7\" Agujero (A71 / A72 / A73 / S20 FE / S21 FE)",
+        screenSize: "6.7\"",
+        heightMm: 158.2,
+        widthMm: 71.6,
+        bodyDimensions: "163.6 × 76.1 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Plantilla grande plana de Samsung con cámara perforada centrada.",
+        models: [
+          { brand: "Samsung", name: "Samsung A73 5G", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A72", fit: "100%" },
+          { brand: "Samsung", name: "Samsung A71", fit: "100%" },
+          { brand: "Samsung", name: "Samsung S20 FE", fit: "98%" },
+          { brand: "Samsung", name: "Samsung Note 10 Lite", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-678-p4",
+        moldCode: "Molde 6.78-P4",
+        title: "Transsion Grande 6.78\" (Infinix Hot 30/40/50 & Tecno Spark/Camon/Pova)",
+        screenSize: "6.78\"",
+        heightMm: 162.8,
+        widthMm: 71.9,
+        bodyDimensions: "168.6 × 76.6 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Infinix, Tecno e Itel pertenecen al grupo Transsion y usan exactamente los mismos paneles planos de 6.78 pulgadas.",
+        models: [
+          { brand: "Infinix", name: "Infinix Hot 50 (4G / 5G)", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Hot 40 / Hot 40 Pro", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Hot 30", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Smart 10", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Note 30 / Note 40 (Plano)", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Spark 20 Pro / Spark 30", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Pova 5 / Pova 6 / Pova 6 Neo", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Camon 20 / Camon 20 Pro", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Camon 30 (Plano)", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-660-p5",
+        moldCode: "Molde 6.60-P5",
+        title: "Transsion Compacto 6.56\"–6.67\" (Infinix Smart 8/9 & Tecno Spark 20/30C)",
+        screenSize: "6.56\" - 6.67\"",
+        heightMm: 158.1,
+        widthMm: 71.0,
+        bodyDimensions: "163.6 × 75.6 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Todos estos modelos llevan pantalla HD+ con Dynamic Bar / agujero central. Intercambiables al 100% entre Infinix, Tecno e Itel.",
+        models: [
+          { brand: "Tecno", name: "Tecno Spark 30C", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Spark 20 / Spark 20C", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Spark Go 2024 / Go 1", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Pop 8 / Pop 9", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Smart 8 / Smart 8 Pro", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Smart 9", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Hot 40i", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Hot 50i", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "Itel P55 / A70 / S23", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-curved-678",
+        moldCode: "Molde 6.78-3D",
+        title: "Curvo 3D Universal 6.78\" (Infinix Hot 50 Pro+ / Note 40 Pro / Tecno Spark 20 Pro+)",
+        screenSize: "6.78\"",
+        heightMm: 161.0,
+        widthMm: 70.2,
+        bodyDimensions: "164.1 × 74.5 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "curved",
+        edgeType: "3D Curvo (Edge)",
+        notes: "Pantalla AMOLED curva lateral. Requiere mica curva UV o hidrogel/cristal 3D full glue específico para bordes redondeados.",
+        models: [
+          { brand: "Infinix", name: "Infinix Hot 50 Pro+ (Curvo)", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Note 40 Pro / Pro+", fit: "100%" },
+          { brand: "Infinix", name: "Infinix Zero 30 / Zero 40", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Spark 20 Pro+", fit: "100%" },
+          { brand: "Tecno", name: "Tecno Camon 30 Pro / Premier", fit: "98%" },
+          { brand: "Honor", name: "Honor Magic 6 Lite / X9b", fit: "98%" },
+          { brand: "Honor", name: "Honor Magic 7 Lite / X9c", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-680-p6",
+        moldCode: "Molde 6.80-P6",
+        title: "Honor Serie X Plana 6.7\"–6.8\" (Honor X7b / X8b / 90 Lite / 200 Lite)",
+        screenSize: "6.7\" - 6.8\"",
+        heightMm: 161.5,
+        widthMm: 71.6,
+        bodyDimensions: "166.7 × 76.5 mm",
+        notchType: "Agujero Central / Píldora",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "El Honor X7b y Honor X8b comparten medidas casi idénticas; un vidrio transparente sin borde negro cubre ambos perfectamente.",
+        models: [
+          { brand: "Honor", name: "Honor X7b", fit: "100%" },
+          { brand: "Honor", name: "Honor X8b", fit: "100%" },
+          { brand: "Honor", name: "Honor X7a", fit: "98%" },
+          { brand: "Honor", name: "Honor X8a", fit: "98%" },
+          { brand: "Honor", name: "Honor 90 Lite", fit: "100%" },
+          { brand: "Honor", name: "Honor 200 Lite", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "Huawei Nova Y91 / Y72", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-650-p7",
+        moldCode: "Molde 6.50-P7",
+        title: "Motorola Serie G Plana 6.5\" (Moto G54 / G84 / G34 / G24 / G14)",
+        screenSize: "6.5\"",
+        heightMm: 156.4,
+        widthMm: 70.2,
+        bodyDimensions: "161.5 × 73.8 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "La línea Motorola G reciente estandarizó el formato 20:9 plano de 6.5 pulgadas. Excelente rotación en mostrador.",
+        models: [
+          { brand: "Motorola", name: "Moto G54 5G", fit: "100%" },
+          { brand: "Motorola", name: "Moto G84 5G", fit: "100%" },
+          { brand: "Motorola", name: "Moto G34 5G", fit: "100%" },
+          { brand: "Motorola", name: "Moto G24 / G24 Power", fit: "100%" },
+          { brand: "Motorola", name: "Moto G14", fit: "100%" },
+          { brand: "Motorola", name: "Moto G53 / G73", fit: "98%" },
+          { brand: "Motorola", name: "Moto G35 / G55 (6.5-6.7)", fit: "98%" },
+          { brand: "Motorola", name: "Moto E14 / G04 / G04s", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-650-moto-classic",
+        moldCode: "Molde 6.50-M2",
+        title: "Motorola Clásico 6.5\" (Moto G20 / G30 / G10 / E20 / E32 / E40)",
+        screenSize: "6.5\"",
+        heightMm: 158.0,
+        widthMm: 70.8,
+        bodyDimensions: "165.2 × 75.7 mm",
+        notchType: "Gota / Agujero Central",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "Molde histórico de Motorola. En versión cristal transparente liso sin borde negro, cubre tanto los modelos con gota (G20/G30/E20) como los de agujero (E32/E40/G22).",
+        models: [
+          { brand: "Motorola", name: "Moto G20 / G30 / G10", fit: "100%" },
+          { brand: "Motorola", name: "Moto E20 / E30 / E40", fit: "100%" },
+          { brand: "Motorola", name: "Moto E32 / E32s", fit: "100%" },
+          { brand: "Motorola", name: "Moto G22 / G32 / G42", fit: "98%" },
+          { brand: "Motorola", name: "Moto G13 / G23", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-679-p8",
+        moldCode: "Molde 6.79-P8",
+        title: "Xiaomi Redmi 12 / Redmi 13 / Poco M6 (6.79\" Grande)",
+        screenSize: "6.79\"",
+        heightMm: 163.4,
+        widthMm: 72.4,
+        bodyDimensions: "168.6 × 76.3 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Más largo y ancho que el Redmi Note 13 estándar. El Redmi 12 (4G/5G), Redmi 13 (4G) y Poco M6 usan exactamente el mismo chasis.",
+        models: [
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 13 (4G / 5G)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 12 (4G / 5G)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco M6 (4G / 5G)", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 12R", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco X4 GT / Redmi Note 11T Pro (6.6\")", fit: "95%" }
+        ]
+      },
+      {
+        id: "grp-653-u6",
+        moldCode: "Molde 6.53-U6",
+        title: "Xiaomi Clásico 6.53\" Gota (Redmi 9 / 9A / 9C / 10A / Note 9 / Poco M3)",
+        screenSize: "6.53\"",
+        heightMm: 156.8,
+        widthMm: 71.2,
+        bodyDimensions: "162.3 × 77.3 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "Uno de los moldes más populares de la historia de Xiaomi. Sigue llegando muchísimo a servicio técnico.",
+        models: [
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 9A / 9C / 9i", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 10A / 10C (6.53-6.71)", fit: "98%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 9 / Poco M2", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 9T / Poco M3", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi 12C (6.71\" gota)", fit: "96%" }
+        ]
+      },
+      {
+        id: "grp-672-p9",
+        moldCode: "Molde 6.72-P9",
+        title: "Grupo BBK 6.72\" FHD+ (Realme C55 / C67 / 11x / Oppo A79 / A58 / Vivo Y36)",
+        screenSize: "6.72\"",
+        heightMm: 160.5,
+        widthMm: 71.1,
+        bodyDimensions: "165.6 × 75.9 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Grupo BBK (Realme, Oppo, OnePlus, Vivo). Todos estos equipos comparten el panel IPS de 6.72 pulgadas con cámara perforada centrada.",
+        models: [
+          { brand: "Realme", name: "Realme C55", fit: "100%" },
+          { brand: "Realme", name: "Realme C67 (4G / 5G)", fit: "100%" },
+          { brand: "Realme", name: "Realme 11x 5G / Realme 12x", fit: "100%" },
+          { brand: "Realme", name: "Realme 12 / 12+ / 13+", fit: "98%" },
+          { brand: "Oppo", name: "Oppo A79 5G", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A58 (4G)", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A78 5G / A98", fit: "98%" },
+          { brand: "Vivo", name: "Vivo Y36 / Y27s / Y28s", fit: "100%" }
+        ]
+      },
+      {
+        id: "grp-656-u3",
+        moldCode: "Molde 6.56-U3",
+        title: "Oppo / Realme / Vivo 6.56\" Gota (Oppo A18 / A38 / Vivo Y17s / Y03)",
+        screenSize: "6.56\"",
+        heightMm: 158.0,
+        widthMm: 71.2,
+        bodyDimensions: "163.7 × 75.0 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "Gama de entrada de Oppo, Vivo y Realme con pantalla HD+ de 6.56\" y notch de gota.",
+        models: [
+          { brand: "Oppo", name: "Oppo A18", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A38", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A57 / A77 / A17", fit: "100%" },
+          { brand: "Vivo", name: "Vivo Y17s", fit: "100%" },
+          { brand: "Vivo", name: "Vivo Y03 / Y18 / Y22s", fit: "100%" },
+          { brand: "Realme", name: "Realme C30 / C33 / C35", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-667-oppo-punch",
+        moldCode: "Molde 6.67-O1",
+        title: "Oppo / Realme / Vivo 6.67\" Agujero (Oppo A40 / A60 / A80 / Realme C75)",
+        screenSize: "6.67\"",
+        heightMm: 160.2,
+        widthMm: 71.5,
+        bodyDimensions: "165.7 × 76.0 mm",
+        notchType: "Agujero Central (Punch-hole)",
+        notchKey: "punch",
+        edgeType: "2.5D Recto (Flat)",
+        notes: "Modelos recientes 2024–2026 de Oppo serie A (A40, A60, A80, Reno 12F) y Realme C75 con chasis ultrarresistente.",
+        models: [
+          { brand: "Oppo", name: "Oppo A40 / A40m", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A60 (4G / 5G)", fit: "100%" },
+          { brand: "Oppo", name: "Oppo A80 5G", fit: "100%" },
+          { brand: "Oppo", name: "Oppo Reno 12F / Reno 12 FS", fit: "98%" },
+          { brand: "Realme", name: "Realme C75 / Realme 14x", fit: "100%" },
+          { brand: "Vivo", name: "Vivo Y28 / Y19s", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-643-p10",
+        moldCode: "Molde 6.43-P10",
+        title: "Xiaomi / Oppo / Realme 6.43\" AMOLED (Redmi Note 10 / 11 / Reno 7)",
+        screenSize: "6.43\"",
+        heightMm: 154.5,
+        widthMm: 69.8,
+        bodyDimensions: "159.9 × 73.9 mm",
+        notchType: "Agujero Central / Izquierdo",
+        notchKey: "punch",
+        edgeType: "2.5D Plano",
+        notes: "Clásico de taller. En versiones sin marco negro (clear full), el vidrio del Redmi Note 11 calza en Oppo Reno 7/8 Lite y Realme 9/10.",
+        models: [
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 11 / Note 11S", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Redmi Note 10 / Note 10S", fit: "100%" },
+          { brand: "Xiaomi / Redmi / Poco", name: "Poco M4 Pro 4G / M5s", fit: "100%" },
+          { brand: "Oppo", name: "Oppo Reno 7 4G / Reno 8 Lite", fit: "98%" },
+          { brand: "Realme", name: "Realme 9 / Realme 10 (4G)", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-zte-tcl-675",
+        moldCode: "Molde 6.75-Z1",
+        title: "ZTE / TCL / Huawei 6.75\" Gota (ZTE Blade V50 / V60 / TCL 505 / 50 SE)",
+        screenSize: "6.75\"",
+        heightMm: 161.4,
+        widthMm: 71.5,
+        bodyDimensions: "168.0 × 77.5 mm",
+        notchType: "Gota (Drop / U)",
+        notchKey: "drop",
+        edgeType: "2.5D Plano",
+        notes: "Muy frecuente en operadoras de Latinoamérica. ZTE Blade V50/V60 Design y TCL 505/50 SE usan el mismo panel de 6.75 pulgadas.",
+        models: [
+          { brand: "ZTE / TCL / Huawei", name: "ZTE Blade V50 Design / V50 Vita", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "ZTE Blade V60 / V60 Smart", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "ZTE Blade A73 / A75", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "TCL 505 / TCL 50 SE / TCL 408", fit: "100%" },
+          { brand: "ZTE / TCL / Huawei", name: "Huawei Nova Y70 / Y71", fit: "98%" }
+        ]
+      },
+      {
+        id: "grp-ip-61-notch",
+        moldCode: "Molde iP-6.1N",
+        title: "iPhone 6.1\" Notch Clásico (iPhone 13 / 13 Pro / 14 / 16e)",
+        screenSize: "6.1\"",
+        heightMm: 142.8,
+        widthMm: 67.6,
+        bodyDimensions: "146.7 × 71.5 mm",
+        notchType: "Notch Superior",
+        notchKey: "notch",
+        edgeType: "2.5D Recto (Flat)",
+        notes: "Mismo corte de auricular superior en iPhone 13, 13 Pro, 14 y el iPhone 16e. (El iPhone 12/12 Pro tiene el parlante un poco más abajo).",
+        models: [
+          { brand: "iPhone", name: "iPhone 13", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 13 Pro", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 14", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 16e", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 12 / 12 Pro (solo cristal sin marco)", fit: "96%" }
+        ]
+      },
+      {
+        id: "grp-ip-61-di",
+        moldCode: "Molde iP-6.1DI",
+        title: "iPhone 6.1\" Isla Dinámica (iPhone 14 Pro / 15 / 16)",
+        screenSize: "6.1\"",
+        heightMm: 143.5,
+        widthMm: 67.8,
+        bodyDimensions: "147.6 × 71.6 mm",
+        notchType: "Isla Dinámica / Liso",
+        notchKey: "island",
+        edgeType: "2.5D Recto",
+        notes: "Cristal liso sin muesca superior (cubre la Isla Dinámica transparente). Compatible entre iPhone 14 Pro, iPhone 15 y iPhone 16 estándar.",
+        models: [
+          { brand: "iPhone", name: "iPhone 16", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 15", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 14 Pro", fit: "100%" }
+        ]
+      },
+      {
+        id: "grp-ip-67-di",
+        moldCode: "Molde iP-6.7DI",
+        title: "iPhone 6.7\" Pro Max / Plus (14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus)",
+        screenSize: "6.7\"",
+        heightMm: 156.6,
+        widthMm: 73.6,
+        bodyDimensions: "160.9 × 77.8 mm",
+        notchType: "Isla Dinámica / Liso",
+        notchKey: "island",
+        edgeType: "2.5D Recto",
+        notes: "Vidrio de cobertura completa sin corte superior para los modelos grandes de 6.7\" con Dynamic Island.",
+        models: [
+          { brand: "iPhone", name: "iPhone 15 Pro Max", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 15 Plus", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 16 Plus", fit: "100%" },
+          { brand: "iPhone", name: "iPhone 14 Pro Max", fit: "100%" }
+        ]
+      },
+      {
+        id: "grp-ip-11-xr",
+        moldCode: "Molde iP-6.1LCD",
+        title: "iPhone 6.1\" LCD Clásico (iPhone 11 / iPhone XR)",
+        screenSize: "6.1\"",
+        heightMm: 145.2,
+        widthMm: 70.4,
+        bodyDimensions: "150.9 × 75.7 mm",
+        notchType: "Notch Superior",
+        notchKey: "notch",
+        edgeType: "2.5D Curvo Sutil",
+        notes: "Chasis con bordes redondeados de 6.1 pulgadas. iPhone 11 y iPhone XR son 100% idénticos en pantalla frontal.",
+        models: [
+          { brand: "iPhone", name: "iPhone 11", fit: "100%" },
+          { brand: "iPhone", name: "iPhone XR", fit: "100%" }
+        ]
+      }
+    ];
+
+    // 2. APPLICATION STATE
+    const STORAGE_KEY = 'jm_glass_ai_db_v2';
+    let glassDatabase = [];
+    let currentSelectedGroup = null;
+    let currentHighlightedModel = "";
+    let currentBrandFilter = "ALL";
+    let currentModelsLayout = "grouped"; // 'grouped' or 'all'
+    let lastGeneratedAIResult = null; // Stores transient AI result so user can save it with 1 click
+
+    // 3. INITIALIZATION
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDatabase();
+      initTheme();
+      setupSearchListeners();
+      renderCatalogGrid();
+      populateGroupDropdown();
+      updateStatsUI();
+      lucide.createIcons();
+    });
+
+    function loadDatabase() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            glassDatabase = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Error leyendo localStorage:", e);
+      }
+      glassDatabase = JSON.parse(JSON.stringify(DEFAULT_GLASS_DB));
+      saveDatabase();
+    }
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(glassDatabase));
+        updateStatsUI();
+        populateGroupDropdown();
+        renderCatalogGrid();
+      } catch (e) {
+        showToast("Error al guardar en almacenamiento local", "error");
+      }
+    }
+
+    function updateStatsUI() {
+      const totalGroups = glassDatabase.length;
+      const totalModels = glassDatabase.reduce((acc, g) => acc + g.models.length, 0);
+      document.getElementById('db-count-badge').textContent = totalModels;
+      document.getElementById('catalog-molds-count').textContent = totalGroups;
+      document.getElementById('footer-stats').textContent = `${totalGroups} moldes universales • ${totalModels} modelos en taller + Motor IA Global`;
+    }
+
+    // 4. THEME MANAGEMENT
+    function initTheme() {
+      const savedTheme = localStorage.getItem('glassmatch_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        localStorage.setItem('glassmatch_theme', 'light');
+      } else {
+        html.classList.add('dark');
+        localStorage.setItem('glassmatch_theme', 'dark');
+      }
+    }
+
+    // 5. NAVIGATION & TABS
+    function switchTab(tabName) {
+      const views = ['search', 'caliper', 'manage'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${v}`);
+        btn.classList.remove('bg-white', 'dark:bg-neutral-800', 'text-neutral-950', 'dark:text-white', 'shadow-sm');
+        btn.classList.add('text-neutral-600', 'dark:text-neutral-400');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('bg-white', 'dark:bg-neutral-800', 'text-neutral-950', 'dark:text-white', 'shadow-sm');
+      activeBtn.classList.remove('text-neutral-600', 'dark:text-neutral-400');
+      lucide.createIcons();
+    }
+
+    function resetToHome() {
+      switchTab('search');
+      clearSearchInput();
+      document.getElementById('result-container').classList.add('hidden');
+      document.getElementById('ai-loading-banner').classList.add('hidden');
+      document.getElementById('initial-catalog-container').classList.remove('hidden');
+      currentSelectedGroup = null;
+      currentHighlightedModel = "";
+      lastGeneratedAIResult = null;
+    }
+
+    // 6. NATURAL LANGUAGE EXTRACTION & FUZZY LOCAL SEARCH
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s+]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractCleanModelFromNaturalQuery(raw) {
+      const stopWords = [
+        'glass', 'del', 'de', 'la', 'el', 'los', 'las', 'para', 'un', 'una',
+        'mica', 'templado', 'vidrio', 'compatible', 'compatibles', 'con', 'cual',
+        'le', 'hace', 'al', 'a', 'que', 'modelos', 'llevan', 'mismo', 'tamano',
+        'pantalla', 'busco', 'necesito', 'dime', 'por', 'favor', 'celular', 'telefono'
+      ];
+      const words = normalizeText(raw).split(' ').filter(w => w && !stopWords.includes(w));
+      return words.join(' ') || raw.trim();
+    }
+
+    function searchLocalModels(query) {
+      const cleanQ = extractCleanModelFromNaturalQuery(query);
+      if (!cleanQ) return [];
+
+      const tokens = cleanQ.split(" ").filter(t => t.length > 0);
+      const matches = [];
+
+      glassDatabase.forEach(group => {
+        group.models.forEach(model => {
+          const fullStr = normalizeText(`${model.brand} ${model.name} ${group.moldCode}`);
+          const allTokensMatch = tokens.every(token => fullStr.includes(token));
+          if (allTokensMatch) {
+            let score = 0;
+            const normName = normalizeText(model.name);
+            if (normName === cleanQ) score += 100;
+            else if (normName.startsWith(cleanQ)) score += 60;
+            else if (normName.includes(cleanQ)) score += 45;
+            else score += 20;
+
+            matches.push({ model, group, score });
+          }
+        });
+      });
+
+      return matches.sort((a, b) => b.score - a.score);
+    }
+
+    function setupSearchListeners() {
+      const input = document.getElementById('main-search-input');
+      const dropdown = document.getElementById('autocomplete-dropdown');
+      const clearBtn = document.getElementById('clear-search-btn');
+
+      input.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val.trim().length > 0) {
+          clearBtn.classList.remove('hidden');
+          const results = searchLocalModels(val);
+          renderAutocomplete(results, val);
+        } else {
+          clearBtn.classList.add('hidden');
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          dropdown.classList.add('hidden');
+          runSmartQuery(input.value);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('search-wrapper').contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('main-search-input');
+      input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('autocomplete-dropdown').classList.add('hidden');
+      input.focus();
+    }
+
+    function runSmartQuery(rawQuery) {
+      const input = document.getElementById('main-search-input');
+      input.value = rawQuery;
+      document.getElementById('clear-search-btn').classList.remove('hidden');
+      document.getElementById('autocomplete-dropdown').classList.add('hidden');
+
+      const results = searchLocalModels(rawQuery);
+      if (results.length > 0) {
+        selectGroupAndModel(results[0].group.id, results[0].model.name);
+      } else {
+        // Automatically fire Universal AI Search when model is not in local DB
+        triggerUniversalAISearch(rawQuery);
+      }
+    }
+
+    function renderAutocomplete(results, rawQuery) {
+      const dropdown = document.getElementById('autocomplete-dropdown');
+      dropdown.classList.remove('hidden');
+      const cleanModel = extractCleanModelFromNaturalQuery(rawQuery);
+
+      let html = '';
+      if (results.length > 0) {
+        html += results.slice(0, 8).map(item => `
+          <button 
+            type="button"
+            onclick="selectGroupAndModel('${item.group.id}', '${escapeAttr(item.model.name)}')"
+            class="w-full px-4 py-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div>
+              <div class="font-semibold text-sm text-neutral-950 dark:text-white flex items-center gap-2">
+                <span>${escapeHtml(item.model.name)}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400">${escapeHtml(item.model.brand)}</span>
+              </div>
+              <div class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                ${escapeHtml(item.group.screenSize)} • ${item.group.heightMm} × ${item.group.widthMm} mm • ${item.group.models.length} compatibles locales
+              </div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 shrink-0">
+              ${escapeHtml(item.group.moldCode)}
+            </span>
+          </button>
+        `).join('');
+      }
+
+      // Always append universal AI trigger at bottom of dropdown
+      html += `
+        <button 
+          type="button"
+          onclick="triggerUniversalAISearch('${escapeAttr(rawQuery)}')"
+          class="w-full px-4 py-3.5 text-left bg-neutral-100/70 dark:bg-neutral-900/90 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-black flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="font-bold text-xs sm:text-sm text-neutral-950 dark:text-white">
+                Buscar "${escapeHtml(cleanModel || rawQuery)}" con IA Universal (Todos los modelos del mundo)
+              </div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400">
+                Analiza medidas exactas en mm y cruza Samsung, Xiaomi, Motorola, Realme, Honor, Infinix, Tecno, Oppo, Vivo, ZTE...
+              </div>
+            </div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-neutral-700 dark:text-neutral-300 shrink-0"></i>
+        </button>
+      `;
+
+      dropdown.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    // 7. GEMINI AI UNIVERSAL COMPATIBILITY ENGINE (With Exponential Backoff & Structured JSON)
+    async function triggerUniversalAISearch(overrideQuery = null) {
+      const inputEl = document.getElementById('main-search-input');
+      const rawQuery = (overrideQuery || inputEl.value || '').trim();
+      if (!rawQuery) {
+        showToast("Escribe primero el modelo de celular que deseas buscar.", "warning");
+        inputEl.focus();
+        return;
+      }
+
+      document.getElementById('autocomplete-dropdown').classList.add('hidden');
+      document.getElementById('initial-catalog-container').classList.add('hidden');
+      document.getElementById('result-container').classList.add('hidden');
+      
+      const loadingBanner = document.getElementById('ai-loading-banner');
+      document.getElementById('ai-loading-subtitle').textContent = `Calculando dimensiones exactas y buscando compatibilidades multimarca para: "${rawQuery}"...`;
+      loadingBanner.classList.remove('hidden');
+      lucide.createIcons();
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `Eres un experto ingeniero en repuestos de telefonía móvil y matrices de vidrio templado (mica/glass) para tiendas de reparación en Latinoamérica.
+Tu tarea: dado cualquier modelo de celular existente (2018-2026), determina las dimensiones exactas de su pantalla y vidrio templado frontal, el tipo de corte superior (gota/waterdrop, agujero central/punch-hole, isla dinámica, notch o curvo 3D), y devuelve una lista exhaustiva de TODOS los modelos comerciales de OTRAS MARCAS y de la misma marca que comparten exactamente el mismo tamaño y forma de cristal templado (tolerancia <= 0.8 mm).
+Incluye el modelo buscado como primer elemento de la lista con ajuste "100%".
+Organiza las marcas usando estas categorías estándar cuando aplique: "Samsung", "Xiaomi / Redmi / Poco", "Realme", "Motorola", "Honor", "Infinix", "Tecno", "Oppo", "Vivo", "ZTE / TCL / Huawei", "iPhone".
+Incluye entre 12 y 24 modelos compatibles reales y verificados por dimensiones de pantalla.`;
+
+      const userPrompt = `Analiza la compatibilidad universal de vidrio templado para la consulta: "${rawQuery}". Devuelve las dimensiones exactas y todos los modelos compatibles sin importar la marca.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              searchedModel: { type: "STRING", description: "Nombre limpio del modelo consultado, ej. Realme Note 50" },
+              moldCode: { type: "STRING", description: "Código sugerido de molde, ej. IA-6.74-U" },
+              title: { type: "STRING", description: "Título descriptivo del molde universal" },
+              screenSize: { type: "STRING", description: "Tamaño en pulgadas, ej. 6.74\"" },
+              heightMm: { type: "NUMBER", description: "Alto útil del vidrio templado en mm, ej. 161.2" },
+              widthMm: { type: "NUMBER", description: "Ancho útil del vidrio templado en mm, ej. 71.4" },
+              bodyDimensions: { type: "STRING", description: "Dimensiones físicas del teléfono en mm, ej. 167.2 × 76.7 mm" },
+              notchType: { type: "STRING", description: "Tipo de corte frontal, ej. Gota (Drop / U) o Agujero Central (Punch-hole)" },
+              notchKey: { type: "STRING", description: "Una de estas claves: drop, punch, island, notch, curved" },
+              edgeType: { type: "STRING", description: "Tipo de borde, ej. 2.5D Plano, 2.5D Recto o 3D Curvo" },
+              notes: { type: "STRING", description: "Consejo técnico breve para instalación en taller" },
+              models: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    brand: { type: "STRING" },
+                    name: { type: "STRING" },
+                    fit: { type: "STRING", description: "Porcentaje de ajuste: 100% o 98%" }
+                  },
+                  required: ["brand", "name", "fit"]
+                }
+              }
+            },
+            required: ["searchedModel", "moldCode", "title", "screenSize", "heightMm", "widthMm", "bodyDimensions", "notchType", "notchKey", "edgeType", "notes", "models"]
+          }
+        }
+      };
+
+      try {
+        const aiData = await fetchGeminiWithBackoff(apiUrl, payload);
+        loadingBanner.classList.add('hidden');
+
+        if (!aiData || !aiData.models || aiData.models.length === 0) {
+          throw new Error("Respuesta vacía del motor universal");
+        }
+
+        const aiGroup = {
+          id: "ai-temp-" + Date.now(),
+          isAI: true,
+          moldCode: aiData.moldCode || `IA-${aiData.screenSize}`,
+          title: aiData.title,
+          screenSize: aiData.screenSize,
+          heightMm: Number(aiData.heightMm) || 160.0,
+          widthMm: Number(aiData.widthMm) || 71.0,
+          bodyDimensions: aiData.bodyDimensions || "Estándar",
+          notchType: aiData.notchType,
+          notchKey: aiData.notchKey || "punch",
+          edgeType: aiData.edgeType || "2.5D Plano",
+          notes: aiData.notes,
+          models: aiData.models
+        };
+
+        lastGeneratedAIResult = aiGroup;
+        displayGroupSheet(aiGroup, aiData.searchedModel || rawQuery, true);
+        showToast(`IA Universal encontró ${aiGroup.models.length} modelos compatibles.`, "success");
+      } catch (err) {
+        loadingBanner.classList.add('hidden');
+        document.getElementById('initial-catalog-container').classList.remove('hidden');
+        showToast("No se pudo conectar con el motor IA en este momento. Revisa tu conexión o usa el catálogo local.", "error");
+      }
+    }
+
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 4) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (response.status === 429 || response.status >= 500) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+            const errBody = await response.text();
+            throw new Error(`API Error ${response.status}: ${errBody}`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Sin contenido JSON");
+          return JSON.parse(text);
+        } catch (error) {
+          if (attempt === maxRetries) throw error;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // 8. SELECT & DISPLAY COMPATIBILITY SHEET (Handles both Local & AI Groups)
+    function selectGroupAndModel(groupId, highlightedModelName = "") {
+      const group = glassDatabase.find(g => g.id === groupId);
+      if (!group) return;
+      lastGeneratedAIResult = null;
+      displayGroupSheet(group, highlightedModelName, false);
+    }
+
+    function displayGroupSheet(group, highlightedModelName = "", isFromAI = false) {
+      currentSelectedGroup = group;
+      currentHighlightedModel = highlightedModelName;
+      currentBrandFilter = "ALL";
+
+      const input = document.getElementById('main-search-input');
+      if (highlightedModelName && !input.value.trim()) {
+        input.value = highlightedModelName;
+        document.getElementById('clear-search-btn').classList.remove('hidden');
+      }
+      document.getElementById('autocomplete-dropdown').classList.add('hidden');
+
+      document.getElementById('initial-catalog-container').classList.add('hidden');
+      document.getElementById('ai-loading-banner').classList.add('hidden');
+      const resContainer = document.getElementById('result-container');
+      resContainer.classList.remove('hidden');
+
+      // Source Badge & Action Buttons
+      const sourceBadge = document.getElementById('res-source-badge');
+      const saveAiBtn = document.getElementById('save-ai-result-btn');
+      const enhanceAiBtn = document.getElementById('enhance-with-ai-btn');
+
+      if (isFromAI) {
+        sourceBadge.textContent = "✦ ANÁLISIS IA UNIVERSAL";
+        sourceBadge.className = "font-mono text-[11px] font-bold px-2.5 py-1 rounded-md bg-neutral-900 text-white dark:bg-white dark:text-black border border-neutral-700 dark:border-white";
+        saveAiBtn.classList.remove('hidden');
+        enhanceAiBtn.classList.add('hidden');
+      } else {
+        sourceBadge.textContent = "✓ CATÁLOGO VERIFICADO";
+        sourceBadge.className = "font-mono text-[11px] font-bold px-2.5 py-1 rounded-md bg-neutral-200 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700";
+        saveAiBtn.classList.add('hidden');
+        enhanceAiBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('res-mold-code').textContent = group.moldCode;
+      document.getElementById('res-total-models').textContent = `${group.models.length} modelos compatibles`;
+      document.getElementById('res-group-title').textContent = group.title;
+
+      const highlightEl = document.getElementById('res-searched-highlight');
+      if (highlightedModelName) {
+        highlightEl.innerHTML = `Modelo consultado: <strong class="text-neutral-950 dark:text-white text-base">${escapeHtml(highlightedModelName)}</strong> — Todos los siguientes modelos usan exactamente este mismo tamaño de glass:`;
+      } else {
+        highlightEl.innerHTML = `Mostrando todos los modelos multimarca que comparten este molde universal:`;
+      }
+
+      document.getElementById('res-screen-size').textContent = group.screenSize;
+      document.getElementById('res-dimensions').textContent = `${group.heightMm} × ${group.widthMm}`;
+      document.getElementById('res-body-dimensions').textContent = group.bodyDimensions || "Estándar";
+      document.getElementById('res-notch-type').textContent = group.notchType;
+      document.getElementById('res-edge-type').textContent = group.edgeType;
+      document.getElementById('res-tech-notes').innerHTML = `<strong>Nota técnica de taller:</strong> ${escapeHtml(group.notes || 'Cristal templado compatible entre todos los modelos listados.')}`;
+
+      renderGlassBlueprint(group);
+      renderBrandFilters(group);
+      renderCompatibleModels();
+
+      lucide.createIcons();
+      resContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function saveCurrentAIResultToLocal() {
+      if (!lastGeneratedAIResult) return;
+
+      // Avoid duplicate mold codes
+      const newGroup = {
+        ...lastGeneratedAIResult,
+        id: "grp-ai-" + Date.now(),
+        isAI: false
+      };
+
+      glassDatabase.unshift(newGroup);
+      saveDatabase();
+      lastGeneratedAIResult = null;
+      document.getElementById('save-ai-result-btn').classList.add('hidden');
+      document.getElementById('res-source-badge').textContent = "✓ GUARDADO EN TALLER";
+      showToast(`¡Molde "${newGroup.moldCode}" guardado en tu catálogo local para uso sin internet!`, "success");
+    }
+
+    function renderGlassBlueprint(group) {
+      const container = document.getElementById('glass-blueprint-svg');
+      const notch = (group.notchKey || 'punch').toLowerCase();
+
+      // Calculate approximate aspect ratio label
+      const ratio = group.widthMm > 0 ? (group.heightMm / group.widthMm).toFixed(2) : "2.25";
+      document.getElementById('blueprint-ratio-badge').textContent = `Ratio ${ratio}:1`;
+
+      let notchSvg = '';
+      if (notch.includes('drop') || notch.includes('gota')) {
+        notchSvg = `<path d="M 46 12 Q 55 24 64 12 Z" fill="#a3a3a3" opacity="0.95" />`;
+      } else if (notch.includes('notch')) {
+        notchSvg = `<path d="M 38 12 L 41 19 Q 42 21 44 21 L 66 21 Q 68 21 69 19 L 72 12 Z" fill="#a3a3a3" opacity="0.95" />`;
+      } else if (notch.includes('island') || notch.includes('isla')) {
+        notchSvg = `<rect x="44" y="17" width="22" height="5" rx="2.5" fill="#a3a3a3" opacity="0.95" />`;
+      } else {
+        notchSvg = `<circle cx="55" cy="20" r="3.5" fill="#a3a3a3" />`;
+      }
+
+      const isCurved = notch.includes('curved') || (group.edgeType && group.edgeType.toLowerCase().includes('curvo'));
+      const strokeDash = isCurved ? 'stroke-dasharray="4,2"' : '';
+
+      container.innerHTML = `
+        <svg width="165" height="232" viewBox="0 0 140 212" class="drop-shadow-md">
+          <!-- Dimension Arrows Height -->
+          <line x1="122" y1="12" x2="122" y2="192" stroke="#737373" stroke-width="1" stroke-dasharray="3,2" />
+          <line x1="118" y1="12" x2="126" y2="12" stroke="#a3a3a3" stroke-width="1.3" />
+          <line x1="118" y1="192" x2="126" y2="192" stroke="#a3a3a3" stroke-width="1.3" />
+          <text x="132" y="102" fill="#a3a3a3" font-size="9" font-family="JetBrains Mono" transform="rotate(90 132,102)" text-anchor="middle">${group.heightMm} mm</text>
+
+          <!-- Dimension Arrows Width -->
+          <line x1="12" y1="202" x2="98" y2="202" stroke="#737373" stroke-width="1" stroke-dasharray="3,2" />
+          <line x1="12" y1="198" x2="12" y2="206" stroke="#a3a3a3" stroke-width="1.3" />
+          <line x1="98" y1="198" x2="98" y2="206" stroke="#a3a3a3" stroke-width="1.3" />
+          <text x="55" y="210" fill="#a3a3a3" font-size="9" font-family="JetBrains Mono" text-anchor="middle">${group.widthMm} mm</text>
+
+          <!-- Tempered Glass Outline -->
+          <rect x="12" y="12" width="86" height="180" rx="13" fill="rgba(163, 163, 163, 0.08)" stroke="#a3a3a3" stroke-width="2" ${strokeDash} />
+          <!-- Inner Active Area -->
+          <rect x="15" y="15" width="80" height="174" rx="10" fill="none" stroke="rgba(163, 163, 163, 0.35)" stroke-width="1" />
+          
+          <!-- Gloss reflection -->
+          <polygon points="22,25 46,25 22,88" fill="rgba(255,255,255,0.1)" />
+
+          <!-- Camera Cutout -->
+          ${notchSvg}
+
+          <!-- Center Label -->
+          <text x="55" y="100" fill="#d4d4d4" font-size="13.5" font-weight="bold" font-family="JetBrains Mono" text-anchor="middle">${group.screenSize}</text>
+          <text x="55" y="115" fill="#8a8a8a" font-size="7.5" font-family="Inter" text-anchor="middle">${group.edgeType}</text>
+        </svg>
+      `;
+    }
+
+    function renderBrandFilters(group) {
+      const bar = document.getElementById('brand-filter-bar');
+      const brandCounts = {};
+      group.models.forEach(m => {
+        brandCounts[m.brand] = (brandCounts[m.brand] || 0) + 1;
+      });
+
+      const brands = Object.keys(brandCounts);
+      let html = `
+        <button onclick="filterByBrand('ALL')" class="brand-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${currentBrandFilter === 'ALL' ? 'bg-neutral-900 text-white dark:bg-white dark:text-black shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'}">
+          Todas las marcas (${group.models.length})
+        </button>
+      `;
+
+      brands.forEach(b => {
+        const isActive = currentBrandFilter === b;
+        html += `
+          <button onclick="filterByBrand('${escapeAttr(b)}')" class="brand-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${isActive ? 'bg-neutral-900 text-white dark:bg-white dark:text-black shadow-sm' : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'}">
+            ${escapeHtml(b)} (${brandCounts[b]})
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+    }
+
+    function filterByBrand(brand) {
+      currentBrandFilter = brand;
+      if (currentSelectedGroup) {
+        renderBrandFilters(currentSelectedGroup);
+        renderCompatibleModels();
+      }
+    }
+
+    function setModelsLayout(mode) {
+      currentModelsLayout = mode;
+      const btnGrouped = document.getElementById('layout-btn-grouped');
+      const btnAll = document.getElementById('layout-btn-all');
+      if (mode === 'grouped') {
+        btnGrouped.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-black border border-neutral-900 dark:border-white";
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400";
+      } else {
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-black border border-neutral-900 dark:border-white";
+        btnGrouped.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400";
+      }
+      renderCompatibleModels();
+    }
+
+    function renderCompatibleModels() {
+      if (!currentSelectedGroup) return;
+      const container = document.getElementById('compatible-models-grid');
+
+      const filtered = currentBrandFilter === "ALL"
+        ? currentSelectedGroup.models
+        : currentSelectedGroup.models.filter(m => m.brand === currentBrandFilter);
+
+      if (currentModelsLayout === 'all') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            ${filtered.map(m => renderModelCardHtml(m)).join('')}
+          </div>
+        `;
+      } else {
+        const byBrand = {};
+        filtered.forEach(m => {
+          if (!byBrand[m.brand]) byBrand[m.brand] = [];
+          byBrand[m.brand].push(m);
+        });
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            ${Object.keys(byBrand).map(brand => `
+              <div class="p-4 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-neutral-900 dark:bg-white"></span>
+                    ${escapeHtml(brand)}
+                  </span>
+                  <span class="text-[11px] font-mono text-neutral-400">${byBrand[brand].length} mod.</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                  ${byBrand[brand].map(m => renderModelCardHtml(m)).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function renderModelCardHtml(model) {
+      const cleanHighlight = extractCleanModelFromNaturalQuery(currentHighlightedModel || "");
+      const isTarget = cleanHighlight && (
+        normalizeText(model.name) === cleanHighlight ||
+        normalizeText(model.name).includes(cleanHighlight)
+      );
+      const fitBadge = model.fit || "100%";
+
+      if (isTarget) {
+        return `
+          <div class="p-3 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black shadow-md shadow-black/15 dark:shadow-white/10 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-mono font-bold uppercase tracking-wider opacity-75">Modelo Consultado</div>
+              <div class="font-extrabold text-sm leading-snug">${escapeHtml(model.name)}</div>
+            </div>
+            <i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i>
+          </div>
+        `;
+      }
+      return `
+        <div class="p-3 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-medium text-neutral-400">${escapeHtml(model.brand)}</div>
+            <div class="font-semibold text-sm text-neutral-900 dark:text-neutral-100 leading-snug">${escapeHtml(model.name)}</div>
+          </div>
+          <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 shrink-0">
+            ${escapeHtml(fitBadge)}
+          </span>
+        </div>
+      `;
+    }
+
+    // 9. COPY COMPATIBILITY LIST FOR WHATSAPP / SUPPLIER
+    function copyCompatibilityList() {
+      if (!currentSelectedGroup) return;
+      const g = currentSelectedGroup;
+      const modelsText = g.models.map(m => `• ${m.name} (${m.brand})`).join('\n');
+      const textToCopy = `📱 *JM GLASs — ${g.moldCode}*\nPantalla: ${g.screenSize} | Cristal: ${g.heightMm} × ${g.widthMm} mm | Corte: ${g.notchType}\n\n*Modelos que usan el mismo tamaño de glass:*\n${modelsText}`;
+
+      const textArea = document.createElement("textarea");
+      textArea.value = textToCopy;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Lista copiada al portapapeles (lista para WhatsApp)", "success");
+      } catch (err) {
+        showToast("No se pudo copiar automáticamente", "error");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 10. INITIAL CATALOG GRID RENDERING
+    function renderCatalogGrid() {
+      const grid = document.getElementById('catalog-cards-grid');
+      grid.innerHTML = glassDatabase.map(g => {
+        const previewModels = g.models.slice(0, 5).map(m => m.name).join(', ');
+        const extraCount = g.models.length > 5 ? ` +${g.models.length - 5} más` : '';
+        return `
+          <div onclick="selectGroupAndModel('${g.id}')" class="cursor-pointer bg-white dark:bg-neutral-950 rounded-2xl p-5 border border-neutral-200 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 group-hover:bg-neutral-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors">
+                  ${escapeHtml(g.moldCode)}
+                </span>
+                <span class="font-mono text-xs text-neutral-400">${g.heightMm}×${g.widthMm}mm</span>
+              </div>
+              <h4 class="font-bold text-sm sm:text-base text-neutral-950 dark:text-white leading-snug">${escapeHtml(g.title)}</h4>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-2 line-clamp-2 leading-relaxed">
+                ${escapeHtml(previewModels)}<span class="text-neutral-900 dark:text-white font-semibold">${extraCount}</span>
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs">
+              <span class="text-neutral-400">${escapeHtml(g.notchType)}</span>
+              <span class="font-bold text-neutral-900 dark:text-white flex items-center gap-1">
+                Ver ${g.models.length} modelos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 11. VIEW 2: CALIPER / MILLIMETER SEARCH WITH CUTOUT FILTER
+    function handleDimensionSearch(e) {
+      e.preventDefault();
+      const h = parseFloat(document.getElementById('dim-height').value);
+      const w = parseFloat(document.getElementById('dim-width').value);
+      const cutout = document.getElementById('dim-cutout').value;
+      const tol = parseFloat(document.getElementById('dim-tolerance').value);
+      const outBox = document.getElementById('dim-results-box');
+
+      if (isNaN(h) || isNaN(w)) return;
+
+      const matches = glassDatabase
+        .filter(g => cutout === 'ALL' || (g.notchKey && g.notchKey.includes(cutout)))
+        .map(g => {
+          const diffH = Math.abs(g.heightMm - h);
+          const diffW = Math.abs(g.widthMm - w);
+          return { group: g, diffH, diffW, totalDiff: diffH + diffW };
+        })
+        .filter(item => item.diffH <= tol && item.diffW <= tol)
+        .sort((a, b) => a.totalDiff - b.totalDiff);
+
+      outBox.classList.remove('hidden');
+      if (matches.length === 0) {
+        outBox.innerHTML = `
+          <div class="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+            No encontramos moldes locales dentro de <strong>±${tol} mm</strong> para <strong>${h} × ${w} mm</strong>. Prueba ampliar la tolerancia a ±3.5 mm o selecciona "Cualquier corte".
+          </div>
+        `;
+        return;
+      }
+
+      outBox.innerHTML = `
+        <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-white mb-2">✓ ${matches.length} Molde(s) Coincidente(s)</h4>
+        ${matches.map(m => `
+          <div onclick="switchTab('search'); selectGroupAndModel('${m.group.id}')" class="cursor-pointer p-4 rounded-xl bg-neutral-50 dark:bg-black border border-neutral-200 dark:border-neutral-800 hover:border-neutral-900 dark:hover:border-white transition-colors flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-bold text-neutral-950 dark:text-white">${escapeHtml(m.group.moldCode)}</span>
+                <span class="text-xs font-mono text-neutral-400">(${m.group.heightMm} × ${m.group.widthMm} mm • ${escapeHtml(m.group.notchType)})</span>
+              </div>
+              <div class="text-xs sm:text-sm font-semibold mt-1 text-neutral-800 dark:text-neutral-200">
+                ${escapeHtml(m.group.models.slice(0, 5).map(x => x.name).join(', '))}...
+              </div>
+            </div>
+            <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-neutral-200 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 shrink-0">
+              Dif: ${m.totalDiff.toFixed(1)}mm
+            </span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    // 12. VIEW 3: DATABASE MANAGEMENT (ADD MODEL / CREATE GROUP / EXPORT / IMPORT)
+    function populateGroupDropdown() {
+      const sel = document.getElementById('add-model-group-select');
+      if (!sel) return;
+      sel.innerHTML = glassDatabase.map(g => `
+        <option value="${g.id}">${escapeHtml(g.moldCode)} — ${escapeHtml(g.title)} (${g.heightMm}×${g.widthMm}mm)</option>
+      `).join('');
+    }
+
+    function handleAddModelToGroup(e) {
+      e.preventDefault();
+      const groupId = document.getElementById('add-model-group-select').value;
+      const brand = document.getElementById('add-model-brand').value;
+      const name = document.getElementById('add-model-name').value.trim();
+
+      if (!name) return;
+      const group = glassDatabase.find(g => g.id === groupId);
+      if (!group) return;
+
+      const exists = group.models.some(m => normalizeText(m.name) === normalizeText(name));
+      if (exists) {
+        showToast("Ese modelo ya está registrado en este molde.", "warning");
+        return;
+      }
+
+      group.models.push({ brand, name, fit: "100%" });
+      saveDatabase();
+      document.getElementById('add-model-name').value = '';
+      showToast(`¡"${name}" agregado al ${group.moldCode}!`, "success");
+    }
+
+    function handleCreateNewGroup(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-group-code').value.trim();
+      const inches = document.getElementById('new-group-inches').value.trim();
+      const heightMm = parseFloat(document.getElementById('new-group-height').value);
+      const widthMm = parseFloat(document.getElementById('new-group-width').value);
+      const notchType = document.getElementById('new-group-notch').value;
+      const edgeType = document.getElementById('new-group-edge').value;
+      const rawModels = document.getElementById('new-group-models').value.trim();
+
+      const parsedModels = rawModels.split(',').map(entry => {
+        const parts = entry.split(':');
+        if (parts.length >= 2) {
+          return { brand: parts[0].trim(), name: parts.slice(1).join(':').trim(), fit: "100%" };
+        }
+        return { brand: "Universal", name: entry.trim(), fit: "100%" };
+      }).filter(m => m.name.length > 0);
+
+      if (parsedModels.length === 0) {
+        showToast("Ingresa al menos un modelo válido.", "warning");
+        return;
+      }
+
+      const newGroup = {
+        id: "grp-custom-" + Date.now(),
+        moldCode: code,
+        title: `Universal ${inches} (${parsedModels[0].name})`,
+        screenSize: inches,
+        heightMm,
+        widthMm,
+        bodyDimensions: "Personalizado",
+        notchType,
+        notchKey: notchType.toLowerCase().includes('gota') ? 'drop' : (notchType.toLowerCase().includes('curvo') ? 'curved' : 'punch'),
+        edgeType,
+        notes: "Molde personalizado creado desde el taller.",
+        models: parsedModels
+      };
+
+      glassDatabase.unshift(newGroup);
+      saveDatabase();
+      e.target.reset();
+      showToast(`Nuevo molde "${code}" creado con ${parsedModels.length} modelo(s).`, "success");
+    }
+
+    function exportDatabaseJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(glassDatabase, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `JM_GLASs_Respaldo_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast("Archivo de respaldo JSON descargado.", "success");
+    }
+
+    function importDatabaseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported) && imported.length > 0 && imported[0].moldCode && Array.isArray(imported[0].models)) {
+            glassDatabase = imported;
+            saveDatabase();
+            showToast(`Base de datos importada (${imported.length} moldes).`, "success");
+          } else {
+            showToast("El archivo JSON no tiene el formato válido de JM GLASs.", "error");
+          }
+        } catch (err) {
+          showToast("Error al leer el archivo JSON.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDatabase() {
+      document.getElementById('reset-confirm-banner').classList.remove('hidden');
+    }
+
+    function executeResetDatabase() {
+      glassDatabase = JSON.parse(JSON.stringify(DEFAULT_GLASS_DB));
+      saveDatabase();
+      document.getElementById('reset-confirm-banner').classList.add('hidden');
+      showToast("Catálogo restaurado a los 26 grupos universales originales.", "success");
+    }
+
+    // 13. TOAST NOTIFICATION SYSTEM & SECURITY HELPERS
+    function showToast(message, type = "success") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: "bg-neutral-900 text-white border-neutral-700 dark:bg-white dark:text-black dark:border-neutral-300",
+        warning: "bg-neutral-800 text-white border-neutral-600 dark:bg-neutral-200 dark:text-black dark:border-neutral-400",
+        error: "bg-black text-white border-neutral-600 dark:bg-neutral-900 dark:text-white dark:border-neutral-700"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-fade-up ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
